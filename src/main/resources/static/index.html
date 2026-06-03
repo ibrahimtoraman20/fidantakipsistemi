@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fidan Takip Sistemi - Giriş</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #ecf0f1; display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column; }
+
+        /* GİRİŞ EKRANI TASARIMI */
+        #loginScreen { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); width: 300px; text-align: center; }
+        #loginScreen h2 { color: #2c3e50; margin-top: 0; }
+        #loginScreen input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        #loginScreen button { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 10px; }
+        #loginScreen button:hover { background-color: #2980b9; }
+        #loginMesaj { color: #e74c3c; margin-top: 15px; font-size: 14px; font-weight: bold; height: 20px; }
+
+        /* ANA PANEL (DASHBOARD) TASARIMI */
+        #dashboardScreen { display: none; width: 90%; max-width: 1200px; margin-top: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; width: 100%; background: #34495e; color: white; padding: 15px 20px; border-radius: 10px; box-sizing: border-box; margin-bottom: 20px; }
+        .header button { background-color: #e74c3c; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .header button:hover { background-color: #c0392b; }
+
+        .container { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+        .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); flex: 1; min-width: 300px; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 14px; font-weight: bold; color: #34495e; margin-bottom: 5px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 5px; box-sizing: border-box; }
+
+        .btn-submit { background-color: #27ae60; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; font-size: 16px; }
+        .btn-submit:hover { background-color: #2ecc71; }
+        .btn-cancel { background-color: #95a5a6; color: white; padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; font-size: 16px; margin-top: 10px; display: none; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #34495e; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+
+        .action-btn { padding: 6px 10px; font-size: 12px; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 5px; }
+        .edit-btn { background-color: #f39c12; }
+        .edit-btn:hover { background-color: #e67e22; }
+        .delete-btn { background-color: #e74c3c; }
+        .delete-btn:hover { background-color: #c0392b; }
+
+        #islemMesaj { font-weight: bold; margin-top: 15px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div id="loginScreen">
+    <h2>🌱 Fidan Takip Sistemi</h2>
+    <p style="font-size: 13px; color: #7f8c8d;">Sisteme giriş yapınız</p>
+    <input type="text" id="loginKullanici" placeholder="Kullanıcı Adı (admin veya user)">
+    <input type="password" id="loginSifre" placeholder="Şifre">
+    <button onclick="girisYap()">Giriş Yap</button>
+    <div id="loginMesaj"></div>
+</div>
+
+<div id="dashboardScreen">
+    <div class="header">
+        <h2 style="margin: 0;">🌱 Fidan Yönetim Paneli</h2>
+        <div>
+            <span id="aktifKullaniciBilgisi" style="margin-right: 15px; font-weight: bold;"></span>
+            <button onclick="cikisYap()">Çıkış Yap</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card" id="adminFormPaneli">
+            <h3 id="formBaslik" style="color: #27ae60; margin-top: 0;">Yeni Fidan Ekle</h3>
+
+            <input type="hidden" id="fidanId">
+
+            <div class="form-group">
+                <label>Fidan Türü</label>
+                <input type="text" id="tur" placeholder="Örn: Çam">
+            </div>
+            <div class="form-group">
+                <label>Lokasyon</label>
+                <input type="text" id="lokasyon" placeholder="Örn: Bucak Orman Fidanlığı">
+            </div>
+            <div class="form-group">
+                <label>Yaş (Ay)</label>
+                <input type="number" id="yas" placeholder="Örn: 12">
+            </div>
+            <div class="form-group">
+                <label>Sağlık Durumu</label>
+                <select id="saglikliMi">
+                    <option value="true">Sağlıklı</option>
+                    <option value="false">Bakım Gerekiyor</option>
+                </select>
+            </div>
+
+            <button class="btn-submit" id="btnKaydet" onclick="fidanKaydet()">Kaydet</button>
+            <button class="btn-cancel" id="btnIptal" onclick="formuSifirla()">İptal Et</button>
+            <div id="islemMesaj"></div>
+        </div>
+
+        <div class="card" style="flex: 2;">
+            <h3 style="color: #34495e; margin-top: 0;">Sistemdeki Fidanlar</h3>
+            <button onclick="fidanlariGetir()" style="padding: 8px 12px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer;">🔄 Yenile</button>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tür</th>
+                    <th>Lokasyon</th>
+                    <th>Yaş (Ay)</th>
+                    <th>Durum</th>
+                    <th id="islemSutunu">İşlemler</th>
+                </tr>
+                </thead>
+                <tbody id="fidanTablosu">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global değişkenler
+    let globalCredentials = "";
+    let globalKullanici = "";
+
+    // === 1. GİRİŞ VE ÇIKIŞ İŞLEMLERİ ===
+    function girisYap() {
+        const kullanici = document.getElementById('loginKullanici').value;
+        const sifre = document.getElementById('loginSifre').value;
+        const tempCredentials = btoa(kullanici + ":" + sifre);
+        const mesaj = document.getElementById('loginMesaj');
+
+        mesaj.style.color = "#3498db";
+        mesaj.innerText = "Bağlanıyor...";
+
+        // Bilgileri doğrulamak için backend'e test isteği atıyoruz
+        fetch('/fidanlar', {
+            method: 'GET',
+            headers: { 'Authorization': 'Basic ' + tempCredentials }
+        })
+            .then(response => {
+                if (response.ok) {
+                    // Giriş Başarılı!
+                    globalCredentials = tempCredentials;
+                    globalKullanici = kullanici;
+
+                    document.getElementById('loginScreen').style.display = "none";
+                    document.getElementById('dashboardScreen').style.display = "block";
+                    document.getElementById('aktifKullaniciBilgisi').innerText = "Giriş Yapan: " + kullanici.toUpperCase();
+
+                    // Yetki kontrolü: Eğer user girdiyse Form panelini ve İşlem sütununu gizle
+                    if(kullanici === "user") {
+                        document.getElementById('adminFormPaneli').style.display = "none";
+                        document.getElementById('islemSutunu').style.display = "none";
+                    } else {
+                        document.getElementById('adminFormPaneli').style.display = "block";
+                        document.getElementById('islemSutunu').style.display = "table-cell";
+                    }
+
+                    fidanlariGetir(); // Tabloyu doldur
+                } else {
+                    mesaj.style.color = "#e74c3c";
+                    mesaj.innerText = "Kullanıcı adı veya şifre hatalı!";
+                }
+            })
+            .catch(error => {
+                mesaj.style.color = "#e74c3c";
+                mesaj.innerText = "Sunucuya bağlanılamadı. Proje çalışıyor mu?";
+            });
+    }
+
+    function cikisYap() {
+        globalCredentials = "";
+        globalKullanici = "";
+        document.getElementById('loginScreen').style.display = "block";
+        document.getElementById('dashboardScreen').style.display = "none";
+        document.getElementById('loginKullanici').value = "";
+        document.getElementById('loginSifre').value = "";
+        document.getElementById('loginMesaj').innerText = "";
+    }
+
+    // === 2. LİSTELEME İŞLEMİ (GET) ===
+    function fidanlariGetir() {
+        const tablo = document.getElementById('fidanTablosu');
+        tablo.innerHTML = '<tr><td colspan="6" style="text-align:center;">Veriler yükleniyor...</td></tr>';
+
+        fetch('/fidanlar', {
+            method: 'GET',
+            headers: { 'Authorization': 'Basic ' + globalCredentials }
+        })
+            .then(response => response.json())
+            .then(data => {
+                tablo.innerHTML = '';
+                if(data.length === 0) {
+                    tablo.innerHTML = '<tr><td colspan="6" style="text-align:center;">Sistemde henüz fidan yok.</td></tr>';
+                    return;
+                }
+
+                data.forEach(fidan => {
+                    const durum = fidan.saglikliMi ? '<span style="color:green;">✅ Sağlıklı</span>' : '<span style="color:red;">❌ Bakım Şart</span>';
+
+                    // Sadece Admin ise butonları oluştur
+                    let islemButonlari = "";
+                    if(globalKullanici === "admin") {
+                        islemButonlari = `
+                            <button class="action-btn edit-btn" onclick="duzenlemeModunaGec(${fidan.id}, '${fidan.tur}', '${fidan.lokasyon}', ${fidan.yasAy}, ${fidan.saglikliMi})">Düzenle</button>
+                            <button class="action-btn delete-btn" onclick="fidanSil(${fidan.id})">Sil</button>
+                        `;
+                    }
+
+                    tablo.innerHTML += `
+                        <tr>
+                            <td>${fidan.id}</td>
+                            <td><strong>${fidan.tur}</strong></td>
+                            <td>${fidan.lokasyon}</td>
+                            <td>${fidan.yasAy}</td>
+                            <td>${durum}</td>
+                            ${globalKullanici === "admin" ? `<td>${islemButonlari}</td>` : ''}
+                        </tr>
+                    `;
+                });
+            });
+    }
+
+    // === 3. EKLEME (POST) VE GÜNCELLEME (PUT) İŞLEMİ ===
+    function fidanKaydet() {
+        const id = document.getElementById('fidanId').value;
+        const mesajKutusu = document.getElementById('islemMesaj');
+
+        const fidanData = {
+            tur: document.getElementById('tur').value,
+            lokasyon: document.getElementById('lokasyon').value,
+            yasAy: document.getElementById('yas').value,
+            saglikliMi: document.getElementById('saglikliMi').value === 'true'
+        };
+
+        // Eğer hidden ID doluysa Güncelleme (PUT), boşsa Ekleme (POST) yapacağız
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? '/fidanlar/' + id : '/fidanlar';
+
+        fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Basic ' + globalCredentials
+            },
+            body: JSON.stringify(fidanData)
+        })
+            .then(async response => {
+                if (response.ok || response.status === 201) {
+                    mesajKutusu.style.color = "green";
+                    mesajKutusu.innerText = id ? "Fidan başarıyla güncellendi!" : "Fidan başarıyla eklendi!";
+                    formuSifirla();
+                    fidanlariGetir();
+                } else if (response.status === 400) {
+                    const errorData = await response.json();
+                    mesajKutusu.style.color = "red";
+                    mesajKutusu.innerText = "Hata: " + Object.values(errorData).join(" | ");
+                } else {
+                    mesajKutusu.innerText = "İşlem başarısız oldu!";
+                }
+            });
+    }
+
+    // === 4. SİLME İŞLEMİ (DELETE) ===
+    function fidanSil(id) {
+        if(!confirm("Bu fidanı silmek istediğinize emin misiniz?")) return;
+
+        fetch('/fidanlar/' + id, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Basic ' + globalCredentials }
+        })
+            .then(response => {
+                if(response.ok) {
+                    fidanlariGetir();
+                } else {
+                    alert("Silme işlemi başarısız oldu.");
+                }
+            });
+    }
+
+    // === YARDIMCI FONKSİYONLAR ===
+    function duzenlemeModunaGec(id, tur, lokasyon, yas, saglikliMi) {
+        document.getElementById('fidanId').value = id;
+        document.getElementById('tur').value = tur;
+        document.getElementById('lokasyon').value = lokasyon;
+        document.getElementById('yas').value = yas;
+        document.getElementById('saglikliMi').value = saglikliMi ? "true" : "false";
+
+        // UI Değişiklikleri
+        document.getElementById('formBaslik').innerText = "Fidanı Güncelle (ID: " + id + ")";
+        document.getElementById('formBaslik').style.color = "#f39c12";
+        document.getElementById('btnKaydet').innerText = "Değişiklikleri Kaydet";
+        document.getElementById('btnKaydet').style.backgroundColor = "#f39c12";
+        document.getElementById('btnIptal').style.display = "block";
+        document.getElementById('islemMesaj').innerText = "";
+    }
+
+    function formuSifirla() {
+        document.getElementById('fidanId').value = "";
+        document.getElementById('tur').value = "";
+        document.getElementById('lokasyon').value = "";
+        document.getElementById('yas').value = "";
+        document.getElementById('saglikliMi').value = "true";
+
+        // UI'ı eski haline döndür
+        document.getElementById('formBaslik').innerText = "Yeni Fidan Ekle";
+        document.getElementById('formBaslik').style.color = "#27ae60";
+        document.getElementById('btnKaydet').innerText = "Kaydet";
+        document.getElementById('btnKaydet').style.backgroundColor = "#27ae60";
+        document.getElementById('btnIptal').style.display = "none";
+        document.getElementById('islemMesaj').innerText = "";
+    }
+</script>
+</body>
+</html>
