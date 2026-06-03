@@ -27,5 +27,25 @@ Projeyi kendi bilgisayarınıza indirip çalıştırmak için aşağıdaki adım
 
 ### 1. Projeyi İndirin
 Terminal veya komut satırını açarak projeyi klonlayın:
-```bash
-git clone [https://github.com/ibrahimtoraman20/fidantakipsistemi.git](https://github.com/ibrahimtoraman20/fidantakipsistemi.git)
+git clone https://github.com/ibrahimtoraman20/fidantakipsistemi.git
+
+### 2. Projeyi Çalıştırın
+Proje bir Maven projesidir. IDE'niz gerekli kütüphaneleri (dependencies) indirdikten sonra ana dizindeki `FidantakipsistemiApplication.java` sınıfını Run komutuyla çalıştırın. Sunucu varsayılan olarak `8080` portunda ayağa kalkacaktır.
+
+### 3. Arayüze ve Veritabanına Erişim
+Proje çalıştıktan sonra herhangi bir tarayıcı üzerinden sistemlere erişebilirsiniz:
+
+* **Sistem Arayüzü (Frontend):** http://localhost:8080/index.html
+* **Veritabanı Paneli (H2 Console):** http://localhost:8080/h2-console
+  * **JDBC URL:** `jdbc:h2:mem:fidan_db`
+  * **Kullanıcı Adı:** `sa`
+  * **Şifre:** (Boş bırakılacak)
+
+### 🔑 Test İçin Varsayılan Kullanıcı Bilgileri
+Sisteme giriş yapmak ve API'yi test etmek için belleğe (In-Memory) tanımlanmış kullanıcılar:
+
+* **Yönetici (Full Yetki):** Kullanıcı Adı: `admin` | Şifre: `admin123`
+* **Standart (Sadece Okuma):** Kullanıcı Adı: `user` | Şifre: `1234`
+
+---
+*Geliştirici: İbrahim Toraman*
